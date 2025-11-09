@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recepción — Pedidos QR</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #FF6B35;
+      --primary-dark: #E55A2B;
+      --secondary: #FFA726;
+      --accent: #4ECDC4;
+      --dark: #2D3047;
+      --darker: #1A1B2E;
+      --light: #FDF6E3;
+      --gray: #A8A8A8;
+      --success: #4CAF50;
+      --warning: #FF9800;
+      --danger: #F44336;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --border-radius: 16px;
+      --shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #FFE8D6 0%, #FFD7BA 100%);
+      color: var(--dark);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .header-left h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .header-left p {
+      color: var(--dark);
+      font-size: 1rem;
+      opacity: 0.8;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 20px;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 10px 15px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--dark);
+      opacity: 0.8;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn:active {
+      transform: translateY(-1px);
+    }
+
+    .btn i {
+      font-size: 1.2rem;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(255, 107, 53, 0.2);
+      color: var(--dark);
+    }
+
+    .btn-secondary:hover {
+      background: white;
+      transform: translateY(-3px);
+    }
+
+    .controls {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 2rem;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(255, 107, 53, 0.2);
+      border-radius: 20px;
+      color: var(--dark);
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 0.9rem;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    .filter-btn:hover:not(.active) {
+      background: white;
+      transform: translateY(-2px);
+    }
+
+    .pedidos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 20px;
+    }
+
+    .pedido {
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      transition: var(--transition);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pedido:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .pedido::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 5px;
+      height: 100%;
+      background: var(--primary);
+    }
+
+    .pedido-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+
+    .pedido-id {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary);
+    }
+
+    .pedido-mesa {
+      background: var(--secondary);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .pedido-time {
+      color: var(--dark);
+      opacity: 0.7;
+      font-size: 0.8rem;
+      margin-top: 5px;
+    }
+
+    .pedido-total {
+      color: var(--primary);
+      font-weight: 600;
+      margin-top: 5px;
+    }
+
+    .pedido-metodo {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 5px;
+      font-size: 0.8rem;
+      color: var(--dark);
+      opacity: 0.8;
+    }
+
+    .pedido-items {
+      margin-bottom: 1rem;
+    }
+
+    .pedido-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .pedido-item:last-child {
+      border-bottom: none;
+    }
+
+    .item-icon {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 107, 53, 0.2);
+      border-radius: 6px;
+      color: var(--primary);
+      font-size: 0.8rem;
+    }
+
+    .pedido-nota {
+      background: rgba(255, 255, 255, 0.8);
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: var(--dark);
+      border-left: 3px solid var(--accent);
+    }
+
+    .pedido-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 1.5rem;
+    }
+
+    .action-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .action-btn.entregar {
+      background: var(--success);
+      color: white;
+    }
+
+    .action-btn.cancelar {
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--dark);
+      border: 1px solid rgba(255, 107, 53, 0.2);
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--gray);
+      grid-column: 1 / -1;
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+    }
+
+    .empty-state i {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      color: rgba(0, 0, 0, 0.1);
+    }
+
+    .empty-state h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--dark);
+    }
+
+    .pedido-status {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .status-pendiente {
+      background: rgba(255, 152, 0, 0.2);
+      color: var(--warning);
+    }
+
+    .status-completado {
+      background: rgba(76, 175, 80, 0.2);
+      color: var(--success);
+    }
+
+    @media (max-width: 768px) {
+      .pedidos-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      header {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+      }
+      
+      .stats {
+        justify-content: center;
+      }
+      
+      .controls {
+        flex-direction: column;
+      }
+    }
+
+    /* Animaciones */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease forwards;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-left">
+        <h1><i class="fas fa-concierge-bell"></i> Recepción de Pedidos</h1>
+        <p>Gestión y seguimiento de pedidos en tiempo real</p>
+      </div>
+      <div class="header-right">
+        <div class="stats">
+          <div class="stat-item">
+            <div class="stat-value" id="total-pedidos">0</div>
+            <div class="stat-label">Total</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="pendientes">0</div>
+            <div class="stat-label">Pendientes</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="completados">0</div>
+            <div class="stat-label">Completados</div>
+          </div>
+        </div>
+        <button class="btn" id="actualizar">
+          <i class="fas fa-sync-alt"></i>
+          Actualizar
+        </button>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="filter-group">
+        <div class="filter-btn active" data-filter="todos">Todos</div>
+        <div class="filter-btn" data-filter="pendiente">Pendientes</div>
+        <div class="filter-btn" data-filter="completado">Completados</div>
+      </div>
+      <button class="btn btn-secondary" id="limpiar-completados">
+        <i class="fas fa-trash"></i>
+        Limpiar completados
+      </button>
+    </div>
+
+    <div class="pedidos-grid" id="lista"></div>
+  </div>
+
+  <script>
+    // Cargar pedidos desde localStorage
+    function cargarPedidos() {
+      return JSON.parse(localStorage.getItem('pedidos') || '[]');
+    }
+
+    // Guardar pedidos en localStorage
+    function guardarPedidos(pedidos) {
+      localStorage.setItem('pedidos', JSON.stringify(pedidos));
+    }
+
+    // Formatear fecha relativa
+    function formatTimeAgo(timestamp) {
+      const date = new Date(timestamp);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffMins = Math.floor(diffMs / 60000);
+      const diffHours = Math.floor(diffMs / 3600000);
+      
+      if (diffMins < 1) return 'Ahora mismo';
+      if (diffMins < 60) return `Hace ${diffMins} min`;
+      if (diffHours < 24) return `Hace ${diffHours} h`;
+      
+      return date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // Obtener icono para cada tipo de producto
+    function getItemIcon(item) {
+      if (item.includes('Café') || item.includes('Cappuccino') || item.includes('Té')) return 'fa-coffee';
+      if (item.includes('Sándwich') || item.includes('Hamburguesa') || item.includes('Croissant')) return 'fa-hamburger';
+      if (item.includes('Ensalada')) return 'fa-leaf';
+      if (item.includes('Jugo')) return 'fa-glass-whiskey';
+      if (item.includes('Torta') || item.includes('Postre')) return 'fa-birthday-cake';
+      return 'fa-utensils';
+    }
+
+    // Obtener icono para método de pago
+    function getPaymentIcon(metodo) {
+      if (metodo === 'efectivo') return 'fa-money-bill-wave';
+      if (metodo === 'tarjeta') return 'fa-credit-card';
+      if (metodo === 'yape') return 'fa-mobile-alt';
+      return 'fa-money-bill';
+    }
+
+    // Renderizar pedidos
+    function renderPedidos(filter = 'todos') {
+      const pedidos = cargarPedidos();
+      const cont = document.getElementById('lista');
+      
+      // Actualizar estadísticas
+      document.getElementById('total-pedidos').textContent = pedidos.length;
+      document.getElementById('pendientes').textContent = pedidos.filter(p => p.status === 'pendiente').length;
+      document.getElementById('completados').textContent = pedidos.filter(p => p.status === 'completado').length;
+      
+      // Filtrar pedidos
+      let pedidosFiltrados = pedidos;
+      if (filter !== 'todos') {
+        pedidosFiltrados = pedidos.filter(p => p.status === filter);
+      }
+      
+      // Ordenar por timestamp (más recientes primero)
+      pedidosFiltrados.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      
+      if (pedidosFiltrados.length === 0) {
+        cont.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-clipboard-list"></i>
+            <h3>No hay pedidos</h3>
+            <p>No se encontraron pedidos ${filter !== 'todos' ? `con estado "${filter}"` : ''}</p>
+          </div>
+        `;
+        return;
+      }
+
+      cont.innerHTML = '';
+      pedidosFiltrados.forEach(pedido => {
+        const div = document.createElement('div');
+        div.className = 'pedido fade-in';
+        
+        // Mapear estados a texto legible
+        const statusText = {
+          'pendiente': 'Pendiente',
+          'completado': 'Completado'
+        };
+        
+        div.innerHTML = `
+          <div class="pedido-status status-${pedido.status}">${statusText[pedido.status]}</div>
+          <div class="pedido-header">
+            <div>
+              <div class="pedido-id">${pedido.id}</div>
+              <div class="pedido-time">${formatTimeAgo(pedido.timestamp)}</div>
+              ${pedido.total ? `<div class="pedido-total">Total: $${pedido.total.toFixed(2)}</div>` : ''}
+              ${pedido.metodoPago ? `
+                <div class="pedido-metodo">
+                  <i class="fas ${getPaymentIcon(pedido.metodoPago)}"></i>
+                  ${pedido.metodoPago.charAt(0).toUpperCase() + pedido.metodoPago.slice(1)}
+                </div>
+              ` : ''}
+            </div>
+            ${pedido.mesa ? `<div class="pedido-mesa">Mesa ${pedido.mesa}</div>` : ''}
+          </div>
+          <div class="pedido-items">
+            ${pedido.items.map(item => `
+              <div class="pedido-item">
+                <div class="item-icon">
+                  <i class="fas ${getItemIcon(item)}"></i>
+                </div>
+                <span>${item}</span>
+              </div>
+            `).join('')}
+          </div>
+          ${pedido.nota ? `<div class="pedido-nota"><strong>Nota:</strong> ${pedido.nota}</div>` : ''}
+          <div class="pedido-actions">
+            ${pedido.status === 'pendiente' ? `
+              <button class="action-btn entregar" data-id="${pedido.id}">
+                <i class="fas fa-check-circle"></i> Marcar como Entregado
+              </button>
+            ` : ''}
+            <button class="action-btn cancelar" data-id="${pedido.id}">
+              <i class="fas fa-times-circle"></i> Cancelar
+            </button>
+          </div>
+        `;
+        cont.appendChild(div);
+      });
+
+      // Agregar event listeners a los botones de acción
+      document.querySelectorAll('.action-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const id = this.getAttribute('data-id');
+          const action = this.classList[1]; // entregar o cancelar
+          manejarAccionPedido(id, action);
+        });
+      });
+    }
+
+    // Manejar acciones sobre pedidos
+    function manejarAccionPedido(id, action) {
+      const pedidos = cargarPedidos();
+      const pedidoIndex = pedidos.findIndex(p => p.id === id);
+      
+      if (pedidoIndex === -1) return;
+      
+      switch(action) {
+        case 'entregar':
+          pedidos[pedidoIndex].status = 'completado';
+          break;
+        case 'cancelar':
+          pedidos.splice(pedidoIndex, 1);
+          break;
+      }
+      
+      guardarPedidos(pedidos);
+      
+      // Volver a renderizar con el filtro actual
+      const filtroActual = document.querySelector('.filter-btn.active').getAttribute('data-filter');
+      renderPedidos(filtroActual);
+    }
+
+    // Limpiar pedidos completados
+    function limpiarCompletados() {
+      const pedidos = cargarPedidos();
+      const pedidosFiltrados = pedidos.filter(p => p.status !== 'completado');
+      guardarPedidos(pedidosFiltrados);
+      renderPedidos();
+      alert("✅ Pedidos completados eliminados");
+    }
+
+    // Inicializar la aplicación
+    document.addEventListener('DOMContentLoaded', function() {
+      // Renderizar pedidos inicialmente
+      renderPedidos();
+      
+      // Configurar botón de actualizar
+      document.getElementById('actualizar').addEventListener('click', function() {
+        renderPedidos();
+        // Efecto visual de actualización
+        this.querySelector('i').classList.add('fa-spin');
+        setTimeout(() => {
+          this.querySelector('i').classList.remove('fa-spin');
+        }, 500);
+      });
+      
+      // Configurar filtros
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          const filter = this.getAttribute('data-filter');
+          renderPedidos(filter);
+        });
+      });
+      
+      // Configurar limpiar completados
+      document.getElementById('limpiar-completados').addEventListener('click', limpiarCompletados);
+      
+      // Simular actualización automática cada 10 segundos
+      setInterval(() => {
+        renderPedidos();
+      }, 10000);
+    });
+  </script>
+</body>
+</html>
